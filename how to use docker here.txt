@@ -1,0 +1,14 @@
+---------------------------Запустить:
+
+docker build -t os-lab3 .
+
+docker run -it os-lab3 bash
+strace -f -o trace.log ./parent
+
+--------------------------- Посмотреть файл:
+
+cat output.txt
+
+--------------------------- Посмотреть trace:
+
+grep -E "(pipe|fork|dup|exec|open|close|write|mmap|munmap|msync|ftruncate|shm)" trace.log

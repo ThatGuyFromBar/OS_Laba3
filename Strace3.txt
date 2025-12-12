@@ -1,0 +1,74 @@
+root@07203df667c5:/app# strace -f -o trace.log ./parent
+Enter file name: output.txt
+We're in parent process. Enter line (Enter 'exit' to end.):
+something something i do write
+From child: The line does not end with '.' or ';': something something i do write
+something else that i don't hide...
+and another for the road;
+i dont like being a toad 
+From child: The line does not end with '.' or ';': i dont like being a toad
+why do i write in rhymes  
+From child: The line does not end with '.' or ';': why do i write in rhymes
+i guess these are just difficult times. 
+exit
+Parent process finished.
+root@07203df667c5:/app# cat output.txt
+something else that i don't hide...
+and another for the road;
+i guess these are just difficult times.
+root@07203df667c5:/app# grep -E "(pipe|fork|dup|exec|open|close|write)" trace.log
+12    execve("./parent", ["./parent"], 0x7ffed569b988 /* 8 vars */) = 0
+12    openat(AT_FDCWD, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3
+12    close(3)                          = 0
+12    openat(AT_FDCWD, "/lib/x86_64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3
+12    close(3)                          = 0
+12    pipe2([3, 4], 0)                  = 0
+12    pipe2([5, 6], 0)                  = 0
+12    write(1, "Enter file name: ", 17) = 17
+12    close(3 <unfinished ...>
+12    <... close resumed>)              = 0
+12    close(6 <unfinished ...>
+13    close(4 <unfinished ...>
+12    <... close resumed>)              = 0
+13    <... close resumed>)              = 0
+12    write(1, "We're in parent process. Enter l"..., 60 <unfinished ...>
+13    close(5 <unfinished ...>
+12    <... write resumed>)              = 60
+13    <... close resumed>)              = 0
+13    dup2(3, 0)                        = 0
+13    dup2(6, 3)                        = 3
+13    execve("./child", ["child", "output.txt"], 0x7ffdb69c8408 /* 8 vars */) = 0
+13    openat(AT_FDCWD, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 4
+13    close(4)                          = 0
+13    openat(AT_FDCWD, "/lib/x86_64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 4
+13    close(4)                          = 0
+13    openat(AT_FDCWD, "output.txt", O_WRONLY|O_CREAT|O_TRUNC, 0644) = 4
+13    dup2(4, 1)                        = 1
+13    close(4)                          = 0
+12    <... read resumed>"something something i do write\n", 1024) = 31
+12    write(4, "something something i do write\n", 31) = 31
+13    <... read resumed>"something something i do write\n", 1023) = 31
+13    write(3, "The line does not end with '.' o"..., 70 <unfinished ...>
+13    <... write resumed>)              = 70
+12    write(1, "From child: The line does not en"..., 82) = 82
+12    write(4, "something else that i don't hide"..., 36) = 36
+13    write(1, "something else that i don't hide"..., 36) = 36
+12    write(4, "and another for the road;\n", 26) = 26
+13    write(1, "and another for the road;\n", 26 <unfinished ...>
+13    <... write resumed>)              = 26
+12    write(4, "i dont like being a toad\n", 25) = 25
+13    write(3, "The line does not end with '.' o"..., 64 <unfinished ...>
+13    <... write resumed>)              = 64
+12    write(1, "From child: The line does not en"..., 76) = 76
+12    read(0, "why do i write in rhymes\n", 1024) = 25
+12    write(4, "why do i write in rhymes\n", 25) = 25
+13    <... read resumed>"why do i write in rhymes\n", 1023) = 25
+13    write(3, "The line does not end with '.' o"..., 64 <unfinished ...>
+13    <... write resumed>)              = 64
+12    write(1, "From child: The line does not en"..., 76) = 76
+12    write(4, "i guess these are just difficult"..., 40) = 40
+13    write(1, "i guess these are just difficult"..., 40 <unfinished ...>
+13    <... write resumed>)              = 40
+12    close(4)                          = 0
+12    close(5)                          = 0
+12    write(1, "Parent process finished.\n", 25) = 25
